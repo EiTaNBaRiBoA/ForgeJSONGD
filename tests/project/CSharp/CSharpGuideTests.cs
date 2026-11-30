@@ -3,6 +3,16 @@ using Godot;
 // Statements of the C# guide that need their own check.
 public partial class CSharpTests
 {
+	// Godot 4.8 reports the declared class of a C# object member (class_name in its property info);
+	// 4.7 and earlier reported none.
+	private static bool GodotReportsCSharpMemberTypes()
+	{
+		var info = Engine.GetVersionInfo();
+		int major = (int)info["major"];
+		int minor = (int)info["minor"];
+		return major > 4 || (major == 4 && minor >= 8);
+	}
+
 	private void TestGuideStatements()
 	{
 		// Wrapper results for missing or invalid input.
@@ -52,15 +62,24 @@ public partial class CSharpTests
 		Check(textureLoaded.UntypedItems[0].As<GodotObject>() == texture, "a Texture2D in an untyped Godot Array loads as the texture");
 		Check(textureLoaded.Anything.As<GodotObject>() == texture, "a Texture2D in a Variant member loads as the texture");
 
-		// Declared types: C# reports none for a single object member, but typed collections have one.
+		// Declared types: Godot 4.8 reports the declared class of a single C# object member (4.7 and
+		// earlier reported none, and the member then always stored its class name); typed collections
+		// have one in every version.
 		var json2 = Forge.ClassToJson(new Data { Friend = new Data { Name = "plain friend" } });
-		Check(((Godot.Collections.Dictionary)json2["Friend"]).ContainsKey("script_inheritance"), "a single C# object member always stores its script name (Godot reports no declared type)");
+		var friendNamed = ((Godot.Collections.Dictionary)json2["Friend"]).ContainsKey("script_inheritance");
+		if (GodotReportsCSharpMemberTypes())
+			Check(!friendNamed, "Godot 4.8+: a single C# object member holding its declared class stores no class name, as in GDScript");
+		else
+			Check(friendNamed, "Godot 4.7: a single C# object member always stores its class name (Godot reports no declared type)");
 		var mixed = new Shapes { TypedItems = new Godot.Collections.Array<Data> { new ChildData { Name = "kid", Nickname = "K" } }, Single = new ChildData { Name = "single", Nickname = "S" } };
 		var mixedText = Forge.ClassToJsonString(mixed);
 		Forge.RegisterScript(GD.Load<Script>("res://CSharp/Shapes.cs"));
 		var restricted = Forge.JsonStringToClass<Shapes>(mixedText);
 		Forge.ClearRegisteredScripts();
-		Check(restricted.Single == null, "with a registry, an unregistered class in a single C# member leaves it null");
+		if (GodotReportsCSharpMemberTypes())
+			Check(restricted.Single != null && restricted.Single is not ChildData && restricted.Single.Name == "single", "Godot 4.8+: with a registry, an unregistered class in a single C# member loads as the declared type");
+		else
+			Check(restricted.Single == null, "Godot 4.7: with a registry, an unregistered class in a single C# member leaves it null");
 		Check(restricted.TypedItems.Count == 1 && restricted.TypedItems[0] is not ChildData && restricted.TypedItems[0].Name == "kid", "with a registry, an unregistered class in a typed C# collection loads as the declared type");
 
 		// Two classes in one file: the one named like the file works, the second is not found by name.

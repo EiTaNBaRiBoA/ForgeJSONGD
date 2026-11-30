@@ -44,7 +44,10 @@ public partial class CSharpTests
 			{ "Name", "x" },
 			{ "Address", new Godot.Collections.Dictionary { { "City", "Z" } } },
 		});
-		Check(nullable.Name == "x" && nullable.Address == null, "a C# member that is null stays null (it cannot be created from data)");
+		if (GodotReportsCSharpMemberTypes())
+			Check(nullable.Name == "x" && nullable.Address != null && nullable.Address.City == "Z", "Godot 4.8+: a C# member that is null is created as its declared class and filled");
+		else
+			Check(nullable.Name == "x" && nullable.Address == null, "Godot 4.7: a C# member that is null stays null (it cannot be created from data)");
 
 		Run(TestOptionsFromCSharp);
 

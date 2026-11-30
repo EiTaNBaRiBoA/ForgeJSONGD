@@ -4,7 +4,7 @@ ForgeJSONGD is written in GDScript, and works with your C# classes through Godot
 
 The concepts (what is saved, inheritance, the JSON utilities, security, limits) are explained in detail in the [GDScript Tutorial](GDScript-Tutorial.md). This guide points there instead of repeating them, and covers what is different in C#.
 
-Tested with the Godot 4.7.2 .NET build, targeting `net8.0`.
+Tested with the Godot 4.8 rc1 .NET build (and 4.7.2 before it), targeting `net8.0`. Where the two behave differently (the declared class of a C# object member, which Godot reports from 4.8 on), the guide says so.
 
 ## Contents
 
@@ -354,7 +354,7 @@ GodotObject anything = Forge.JsonToClass(json);
 GD.Print(anything is ChildData); // True
 ```
 
-Unlike GDScript, a single C# object member always stores its class name in the JSON (`"script_inheritance": "Data"`, even when it holds a plain `Data`), because Godot does not report the declared type of C# object members and the name is needed to load it. Typed collections only store it for child classes, like in GDScript.
+From Godot 4.8, a single C# object member stores its class name only for a child class, like in GDScript, because Godot reports the member's declared type. With Godot 4.7 and earlier it always stores it (`"script_inheritance": "Data"`, even for a plain `Data`): Godot did not report the declared type of C# object members, and the name was needed to load it. Typed collections only store it for child classes in every version.
 
 The other rules from the GDScript guide apply: [classes need a name](GDScript-Tutorial.md#rules-to-keep-in-mind), a class that no longer exists loads as the declared parent type, and so on.
 
@@ -444,7 +444,7 @@ Forge.ClearRegisteredScripts(); // every script is allowed again
 A class named in the JSON that is not registered is not created:
 
 * in a **typed collection** (`Array<Data>`, `Dictionary<string, Data>`, `Data[]`) it loads as the declared element type (a `ChildData` becomes a `Data`);
-* in a **single object member** (`public Data Friend`) the member stays `null`, because Godot does not tell ForgeJSONGD which type a C# object member is declared with.
+* in a **single object member** (`public Data Friend`) it loads as the declared type too from Godot 4.8 on; with Godot 4.7 and earlier the member stays `null`, because Godot did not tell ForgeJSONGD which type a C# object member is declared with.
 
 The details are in [Security](GDScript-Tutorial.md#security).
 
@@ -509,7 +509,7 @@ What is written for the data class above is exactly:
 Things that are specific to C#:
 
 * **C# members have PascalCase names**, so give every member the key the API uses with `_forge_json_keys` (members without an entry keep their C# name as the key).
-* **Initialize members that hold a class** (`= new()`). A server's data cannot say which class to create, and Godot does not report the declared class of a C# object member, so loading uses the object that is already there and keeps its class: a `GodotObject` or `Node` member is filled where it is (the same object stays, so there is nothing extra to free), a `RefCounted` or `Resource` member is replaced by a new object of the same class. A member that is `null` stays `null`.
+* **Initialize members that hold a class** (`= new()`). A server's data cannot say which class to create, so loading uses the object that is already there and keeps its class: a `GodotObject` or `Node` member is filled where it is (the same object stays, so there is nothing extra to free), a `RefCounted` or `Resource` member is replaced by a new object of the same class. A member that is `null` is created as its declared class from Godot 4.8 on (Godot reports it); with Godot 4.7 and earlier it stays `null`, so initialize it if you support those versions.
 * The nested `AddressData` does not need `_forge_plain_json`: everything inside a plain class is plain.
 * A class name in a server's data (`"script_inheritance"`) is ignored. Nothing is created or loaded because a server asked for it.
 

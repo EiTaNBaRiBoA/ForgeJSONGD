@@ -33,7 +33,7 @@ You need the **.NET build of Godot** and the **.NET SDK** (8 or newer; the SDK v
 2. Your project needs a `.csproj` next to `project.godot`. A minimal one:
 
 ```xml
-<Project Sdk="Godot.NET.Sdk/4.7.2">
+<Project Sdk="Godot.NET.Sdk/4.8.0-rc.1">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>

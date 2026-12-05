@@ -6,7 +6,7 @@
 # builds the C# project, imports it and runs every test scene headless.
 #
 #   .\run_tests.ps1                      uses the Godot .NET console exe next to the projects folder
-#   .\run_tests.ps1 -Godot "C:\path\Godot_v4.8-rc1_mono_win64_console.exe"
+#   .\run_tests.ps1 -Godot "C:\path\Godot_v4.8-rc2_mono_win64_console.exe"
 #   .\run_tests.ps1 -WorkDir <folder>    where the working copy goes (default: a folder in TEMP)
 #   .\run_tests.ps1 -SchemaSuite <dir>   also runs the official JSON Schema Test Suite: <dir> is validation/tests
 #                                        of a copy of https://github.com/json-schema-org/JSON-Schema-Test-Suite
@@ -23,8 +23,8 @@ $ErrorActionPreference = "Stop"
 $Repo = $PSScriptRoot
 
 if (-not $Godot) {
-	$Godot = Join-Path $Repo "..\..\Godot\Godot_v4.8-rc1_mono_win64_console.exe"
-	if (-not (Test-Path $Godot)) { $Godot = Join-Path $Repo "..\Godot\Godot_v4.8-rc1_mono_win64_console.exe" }
+	$Godot = Join-Path $Repo "..\..\Godot\Godot_v4.8-rc2_mono_win64_console.exe"
+	if (-not (Test-Path $Godot)) { $Godot = Join-Path $Repo "..\Godot\Godot_v4.8-rc2_mono_win64_console.exe" }
 }
 if (-not (Test-Path $Godot)) {
 	Write-Error "Godot .NET console exe not found: $Godot. Pass -Godot <path> or set GODOT_MONO."

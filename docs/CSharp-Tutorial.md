@@ -4,7 +4,7 @@ ForgeJSONGD is written in GDScript, and works with your C# classes through Godot
 
 The concepts (what is saved, inheritance, the JSON utilities, security, limits) are explained in detail in the [GDScript Tutorial](GDScript-Tutorial.md). This guide points there instead of repeating them, and covers what is different in C#.
 
-Tested with the Godot 4.8 rc1 .NET build (and 4.7.2 before it), targeting `net8.0`. Where the two behave differently (the declared class of a C# object member, which Godot reports from 4.8 on), the guide says so.
+Tested with the Godot 4.8 rc2 .NET build (4.8 rc1 and 4.7.2 before it), targeting `net8.0`. Where the two behave differently (the declared class of a C# object member, which Godot reports from 4.8 on), the guide says so.
 
 ## Contents
 

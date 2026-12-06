@@ -109,6 +109,13 @@ Optional methods a class can define (all start with `_forge_`): `_forge_excluded
   * **Safe saving:** a save goes to `<path>.tmp` and is then renamed over the old file, so a program stopped while saving never leaves half a file; the next load picks up a save stopped between the two steps, or whose rename failed. A power cut right after a save can still lose that save (Godot cannot make the system write a file to the disk at once). See [store_json_file](docs/GDScript-Tutorial.md#store_json_filefile_path-string-data-dictionary-security_key-string----bool).
   * **Exact data:** ints stay ints (also above 2^53), floats keep every digit, text stays text, and dictionary keys keep their type. See [how](docs/GDScript-Tutorial.md#numbers-text-and-keys-stay-exact).
 
+## Design rules (for contributors)
+
+  * **Never break plain JSON.** JSON sent to or read from a web API stays standard: nothing Godot-specific (class names, number or text markers, vectors as text) may reach a payload of a `_forge_plain_json` class, and data from a server can never make the client create a script, load a file or reinterpret text. Any change to the format is checked against an ordinary DTO first.
+  * **Stay lean.** No editor UI, no per-class config resources, no wrapper format. New behaviour is an opt-in `_forge_` hook, not an always-on change.
+  * **One set of functions.** Behaviour is chosen by hooks and classes, not by parallel function families.
+  * **Fix a limitation when it can be fixed** (ints stay ints, text stays text, typed keys), with a test that failed before the fix.
+
 ## Tests
 
 About 1700 checks in 17 scenes (GDScript and C#) cover saving, loading, validation, the guides'

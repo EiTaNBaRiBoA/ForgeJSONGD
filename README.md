@@ -123,7 +123,7 @@ examples and a real HTTP round trip. They are a Godot .NET project of their own 
 [tests/project](tests/project); one command builds and runs them all:
 
 ```powershell
-.\run_tests.ps1 -Godot "C:\path\to\Godot_v4.8-rc2_mono_win64_console.exe"
+.\run_tests.ps1 -Godot "C:\path\to\Godot_v4.x_mono_win64_console.exe"
 ```
 
 See [tests/README.md](tests/README.md) for what each scene covers.

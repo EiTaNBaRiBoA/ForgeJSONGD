@@ -14,9 +14,7 @@ repository's addon at `addons/ForgeJSONGD`), builds the C# project, imports it a
 .\run_tests.ps1 -Godot "C:\path\to\Godot_v4.x_mono_win64_console.exe"
 ```
 
-Without `-Godot` (or the `GODOT_MONO` environment variable) it takes the newest
-`Godot_v*_mono_win64_console.exe` in a `Godot` folder next to the repository or up to three
-folders above it, so a new Godot needs no change here.
+Instead of `-Godot` you can set the `GODOT_MONO` environment variable.
 
 `-WorkDir <folder>` chooses where the working copy goes. The script exits with code 1 if any scene
 fails.

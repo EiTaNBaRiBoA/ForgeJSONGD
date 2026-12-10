@@ -5,9 +5,7 @@
 # working copy of it in a scratch folder, with this repository's addon at addons/ForgeJSONGD,
 # builds the C# project, imports it and runs every test scene headless.
 #
-#   .\run_tests.ps1                      uses the newest Godot .NET console exe in the Godot folder
-#                                        next to the projects folder (no fixed version)
-#   .\run_tests.ps1 -Godot "C:\path\Godot_v4.x_mono_win64_console.exe"
+#   .\run_tests.ps1 -Godot "C:\path\Godot_v4.x_mono_win64_console.exe"   (or set GODOT_MONO)
 #   .\run_tests.ps1 -WorkDir <folder>    where the working copy goes (default: a folder in TEMP)
 #   .\run_tests.ps1 -SchemaSuite <dir>   also runs the official JSON Schema Test Suite: <dir> is validation/tests
 #                                        of a copy of https://github.com/json-schema-org/JSON-Schema-Test-Suite
@@ -23,15 +21,6 @@ param(
 $ErrorActionPreference = "Stop"
 $Repo = $PSScriptRoot
 
-if (-not $Godot) {
-	# the newest .NET Godot in a "Godot" folder next to this repository or up to three folders above
-	# it (a submodule sits deeper); no fixed version, so a new Godot works without an edit
-	foreach ($up in @("..", "..\..", "..\..\..")) {
-		$Godot = (Get-ChildItem -Path (Join-Path $Repo "$up\Godot") -Filter "Godot_v*_mono_win64_console.exe" -ErrorAction SilentlyContinue |
-			Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
-		if ($Godot) { break }
-	}
-}
 if (-not $Godot -or -not (Test-Path $Godot)) {
 	Write-Error "Godot .NET console exe not found: $Godot. Pass -Godot <path> or set GODOT_MONO."
 }

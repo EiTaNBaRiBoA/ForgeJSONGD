@@ -24,8 +24,9 @@ $ErrorActionPreference = "Stop"
 $Repo = $PSScriptRoot
 
 if (-not $Godot) {
-	# the newest .NET Godot installed there (no fixed version: a new Godot works without an edit)
-	foreach ($up in @("..\..", "..")) {
+	# the newest .NET Godot in a "Godot" folder next to this repository or up to three folders above
+	# it (a submodule sits deeper); no fixed version, so a new Godot works without an edit
+	foreach ($up in @("..", "..\..", "..\..\..")) {
 		$Godot = (Get-ChildItem -Path (Join-Path $Repo "$up\Godot") -Filter "Godot_v*_mono_win64_console.exe" -ErrorAction SilentlyContinue |
 			Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 		if ($Godot) { break }

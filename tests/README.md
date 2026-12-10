@@ -6,13 +6,17 @@ test classes.
 
 ## Running the tests
 
-You need the .NET build of Godot (`Godot_v4.8-rc2_mono`) and the .NET SDK. From the repository
+You need the .NET build of Godot (`Godot_v4.x_mono`) and the .NET SDK. From the repository
 root, one command makes a working copy of the test project in a temporary folder (with this
 repository's addon at `addons/ForgeJSONGD`), builds the C# project, imports it and runs every scene:
 
 ```powershell
-.\run_tests.ps1 -Godot "C:\path\to\Godot_v4.8-rc2_mono_win64_console.exe"
+.\run_tests.ps1 -Godot "C:\path\to\Godot_v4.x_mono_win64_console.exe"
 ```
+
+Without `-Godot` (or the `GODOT_MONO` environment variable) it takes the newest
+`Godot_v*_mono_win64_console.exe` in a `Godot` folder next to the repository or up to three
+folders above it, so a new Godot needs no change here.
 
 `-WorkDir <folder>` chooses where the working copy goes. The script exits with code 1 if any scene
 fails.

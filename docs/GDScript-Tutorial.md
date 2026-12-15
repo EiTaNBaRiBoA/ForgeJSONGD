@@ -640,7 +640,7 @@ This also works with `json_string_to_class(null, text)`. If the JSON names no sc
 
 ## Customizing a class
 
-A class can define any of these optional methods. They all start with `_forge_`, so they will not clash with your own methods. Classes that do not define them behave as usual. `_forge_excluded_properties`, `_forge_extra_properties`, `_forge_json_keys` and `_forge_renamed_properties` are ignored, with a warning, when they return another type than the table says.
+A class can define any of these optional methods. They all start with `_forge_`, so they will not clash with your own methods. Classes that do not define them behave as usual. `_forge_excluded_properties`, `_forge_extra_properties`, `_forge_json_keys` and `_forge_renamed_properties` are ignored, with a warning, when they return another type than the table says (a `PackedStringArray` counts as an `Array`).
 
 | Method | What it does |
 |---|---|

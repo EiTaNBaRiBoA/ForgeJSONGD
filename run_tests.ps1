@@ -130,6 +130,17 @@ if ($import.ExitCode -ne 0) {
 }
 
 $results = @()
+# A test scene runs the tests its _ready() lists: a test function that nothing calls never runs, and passes.
+$uncalled = @()
+foreach ($file in Get-ChildItem (Join-Path $Repo "tests/project") -Recurse -Filter *.gd) {
+	$text = Get-Content -Raw $file.FullName
+	foreach ($m in [regex]::Matches($text, '(?m)^\s*(?:static\s+)?func\s+(test_\w+)\s*\(')) {
+		$name = $m.Groups[1].Value
+		if ([regex]::Matches($text, "\b$name\b").Count -lt 2) { $uncalled += "$($file.Name): $name" }
+	}
+}
+$results += [pscustomobject]@{ Scene = "(every test is called)"; Pass = $(if ($uncalled.Count -eq 0) { 1 } else { 0 }); Fail = $uncalled.Count; ScriptErrors = 0; Result = $(if ($uncalled.Count -eq 0) { "OK" } else { "FAILED" }) }
+foreach ($u in $uncalled) { Write-Host "  FAIL: a test function that nothing calls: $u" }
 foreach ($scene in $scenes) {
 	# The scene path is quoted because some folders contain spaces.
 	$run = Invoke-Godot @("--headless", "--path", ".", "`"res://$scene`"", "--quit-after", "30")

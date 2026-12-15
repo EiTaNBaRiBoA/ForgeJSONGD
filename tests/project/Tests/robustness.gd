@@ -11,6 +11,7 @@ func _ready() -> void:
 	test_many_objects()
 	test_enums_without_values()
 	test_broken_hooks_do_not_leak_plain_mode()
+	test_hooks_may_return_packed_arrays()
 	test_objects_freed_by_hand()
 	test_safe_saving()
 	TestUtil.finish("Robustness", get_tree())
@@ -177,6 +178,25 @@ func test_broken_hooks_do_not_leak_plain_mode() -> void:
 		TestUtil.check(ForgeJSONGD.class_to_json_string(exact) == expected, "after loading it too")
 		var reloaded: ExactModel = ForgeJSONGD.json_string_to_class(ExactModel, expected)
 		TestUtil.check(reloaded.any is float and ForgeJSONGD.class_to_json_string(reloaded) == expected, "and they load as before")
+
+
+## Names returned as a PackedStringArray (also what a C# string[] arrives as) were taken as an Array, as Godot converts
+## them; the check for wrong-typed hooks first ignored them, and saved the excluded password.
+class PackedHooks extends RefCounted:
+	var user_name: String = "an"
+	var password: String = "secret"
+	var position: Vector2 = Vector2(1, 2)
+
+	func _forge_excluded_properties() -> PackedStringArray:
+		return PackedStringArray(["password"])
+
+
+func test_hooks_may_return_packed_arrays() -> void:
+	var packed: PackedHooks = PackedHooks.new()
+	var saved: Dictionary = ForgeJSONGD.class_to_json(packed)
+	TestUtil.check(not saved.has("password") and saved.has("user_name"), "a PackedStringArray of excluded names is used, without a warning (%s)" % [saved.keys()])
+	var loaded: PackedHooks = ForgeJSONGD.json_to_class(PackedHooks, {"user_name": "bo", "password": "other"})
+	TestUtil.check(loaded.user_name == "bo" and loaded.password == "secret", "and loading skips them too")
 
 #endregion
 

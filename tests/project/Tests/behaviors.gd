@@ -138,6 +138,7 @@ func test_registry_and_resources() -> void:
 	var json: Dictionary = {"nested": resource_path}
 	var open: ResourceHolder = ForgeJSONGD.json_to_class(ResourceHolder, json)
 	TestUtil.check(open.nested != null and open.nested.label == "from disk", "a resource path in JSON loads the resource")
+	TestUtil.expect_printed("resource 'user://behaviors/nested.tres' uses a script that is not registered")
 	ForgeJSONGD.register_script(MySuperClass)
 	var blocked: ResourceHolder = ForgeJSONGD.json_to_class(ResourceHolder, json)
 	TestUtil.check(blocked.nested == null, "with a registry, a resource whose script is not registered is not loaded")

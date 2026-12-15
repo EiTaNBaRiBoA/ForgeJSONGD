@@ -57,7 +57,7 @@ static func _fill_object(target: Object, json: Dictionary) -> void:
 			settable[variable_name] = settable[key_of[variable_name]]
 			if json.has(key_of[variable_name]):
 				shadowed[variable_name] = true
-	var renamed: Dictionary = _hook(target, "_forge_renamed_properties", {})
+	var renamed: Dictionary = _typed_hook(target, "_forge_renamed_properties", {})
 	for old_name: String in renamed:
 		var current_name: String = renamed[old_name]
 		if key_of.has(current_name) and not settable.has(old_name):
@@ -90,7 +90,30 @@ static func _create_instance(script: Script, json: Dictionary) -> Object:
 	# Stored arguments are only used by a class that gives its own (_forge_constructor_args), never for any class.
 	if json.has(CONSTRUCTOR_ARGS) and json[CONSTRUCTOR_ARGS] is Array and not _plain and _script_has_method(script, "_forge_constructor_args"):
 		return script.new.callv(_convert_json_to_array(json[CONSTRUCTOR_ARGS])) as Object
+	var needed: int = _required_init_arguments(script)
+	if needed > 0:
+		# new() would fail with an engine error: say what is missing instead
+		push_warning("ForgeJSONGD: '%s' needs %d argument(s) for _init and has no _forge_constructor_args; it loads as a plain Object." % [_script_label(script), needed])
+		return null
 	return script.new() as Object
+
+
+## How many arguments the script's _init needs (those without a default value). 0 for a C# class: C# needs a
+## constructor without arguments to be created at all.
+static func _required_init_arguments(script: Script) -> int:
+	var current: Script = script
+	while current != null:
+		for method: Dictionary in current.get_script_method_list():
+			if method.name == "_init":
+				return method.args.size() - method.default_args.size()
+		current = current.get_base_script()
+	return 0
+
+
+## The class_name of a script, else its file name.
+static func _script_label(script: Script) -> String:
+	var global_name: String = String(script.get_global_name())
+	return global_name if not global_name.is_empty() else script.resource_path.get_file()
 
 
 ## Assigns one JSON value to a property, depending on the property's type.

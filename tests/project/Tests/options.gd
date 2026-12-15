@@ -57,6 +57,7 @@ func test_aliases() -> void:
 
 	# Aliases and the allow-list are separate: an alias does not restrict anything.
 	TestUtil.check(ForgeJSONGD.json_string_to_class(Zoo, text).animals[1] is Cat, "an alias does not turn on the allow-list")
+	TestUtil.expect_printed("script 'cat_v1' is not registered")
 	ForgeJSONGD.register_script(Dog)
 	TestUtil.check(TestUtil.is_plain_object(ForgeJSONGD.json_to_class(null, {"script_inheritance": "cat_v1"})), "with an allow-list, an alias of an unregistered script is not created")
 	TestUtil.check(ForgeJSONGD.json_to_class(null, {"script_inheritance": "dog_v1"}) is Dog, "with an allow-list, an alias of a registered script loads")
@@ -113,6 +114,7 @@ func test_save_by_path() -> void:
 	TestUtil.check(JSON.parse_string(ForgeJSONGD.class_to_json_string(inline))["copy"] is Dictionary, "a .tres without the hook is still saved inline")
 
 	# The registry applies to resources loaded by path.
+	TestUtil.expect_printed("resource 'user://options/sword.tres' uses a script that is not registered")
 	ForgeJSONGD.register_script(MySuperClass)
 	var blocked: ItemHolder = ForgeJSONGD.json_string_to_class(ItemHolder, JSON.stringify(json))
 	ForgeJSONGD.clear_registered_scripts()

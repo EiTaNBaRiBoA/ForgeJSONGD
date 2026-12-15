@@ -235,6 +235,8 @@ func test_files() -> void:
 	var encrypted: String = TMP_DIR + "secret.json"
 	ForgeJSONGD.store_json_file(encrypted, {"a": "b"}, "key")
 	TestUtil.check(ForgeJSONGD.json_file_to_dict(encrypted, "key") == {"a": "b"}, "encrypted file reads with the right key")
+	# Godot itself reports a wrong key when it opens the file
+	TestUtil.expect_printed("The MD5 sum of the decrypted file does not match")
 	TestUtil.check(ForgeJSONGD.json_file_to_dict(encrypted, "wrong").is_empty(), "encrypted file with the wrong key returns an empty dictionary")
 
 	var model: TypedModel = TypedModel.new()

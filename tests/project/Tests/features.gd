@@ -211,6 +211,8 @@ func test_script_registry() -> void:
 	TestUtil.check((ForgeJSONGD.json_string_to_class(BuiltinsModel, holder_text) as BuiltinsModel).any is Object, "no registry: any script loads")
 
 	# A registry with only the parent class: the child script is blocked, so the property stays unset.
+	TestUtil.expect_printed("script 'MyChildClass' is not registered")
+	TestUtil.expect_printed("script 'res://Tests/Models/PlainScript.gd' is not registered")
 	ForgeJSONGD.register_script(MySuperClass)
 	var blocked: Save = ForgeJSONGD.json_string_to_class(Save, save_text)
 	TestUtil.check(blocked.child_class != null and not blocked.child_class is MyChildClass, "registry: an unregistered child script is not created, the declared parent type is used")

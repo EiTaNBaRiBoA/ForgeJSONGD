@@ -8,9 +8,12 @@ public partial class CSharpTests : Node
 
 	private int _failures;
 	private Script _forge;
+	// The GDScript scenes' helper: loading it starts recording what Godot prints (see Finish).
+	private Script _testUtil;
 
 	public override void _Ready()
 	{
+		_testUtil = ResourceLoader.Load<Script>("res://Tests/TestUtil.gd");
 		_forge = ResourceLoader.Load<Script>(ForgeJSONGDPath);
 		Check(_forge != null, "ForgeJSONGD script loads from C#");
 		if (_forge == null)
@@ -108,6 +111,7 @@ public partial class CSharpTests : Node
 		var text = _forge.Call("class_to_json_string", holder).AsString();
 		var dataScript = GD.Load<Script>("res://CSharp/Data.cs");
 
+		_testUtil.Call("expect_printed", "script 'ChildData' is not registered");
 		_forge.Call("register_script", dataScript);
 		var blocked = _forge.Call("json_string_to_class", dataScript, text).As<Data>();
 		Check(blocked != null && blocked.Friend is not ChildData, "an unregistered C# child script is not created");
@@ -184,7 +188,11 @@ public partial class CSharpTests : Node
 
 	private void Finish()
 	{
+		// an error or a warning Godot printed that no test expected fails the scene
+		foreach (string problem in _testUtil.Call("printed_problems").AsStringArray())
+			Check(false, problem);
 		GD.Print($"== CSharp: {(_failures == 0 ? "OK" : _failures + " FAILED")} ==");
+		TestObjects.FreeAll();
 		GetTree().Quit(_failures > 0 ? 1 : 0);
 	}
 }

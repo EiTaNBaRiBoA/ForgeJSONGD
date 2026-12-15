@@ -165,6 +165,9 @@ func test_broken_hooks_do_not_leak_plain_mode() -> void:
 	exact.any = 7.0
 	var expected: String = ForgeJSONGD.class_to_json_string(exact)
 	TestUtil.check(expected.contains("forge_float"), "a save-file class writes its markers")
+	TestUtil.expect_printed("_forge_excluded_properties() must return the type Array, not String; ignoring it.")
+	TestUtil.expect_printed("_forge_renamed_properties() must return the type Dictionary, not String; ignoring it.")
+	TestUtil.expect_printed("_forge_json_keys() must return the type Dictionary, not String; ignoring it.")
 	for broken_hook: String in ["excluded", "renamed", "keys"]:
 		var broken: BrokenHookDto = BrokenHookDto.new()
 		broken.broken_hook = broken_hook

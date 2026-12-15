@@ -3,6 +3,9 @@ using Godot;
 [GlobalClass]
 public partial class NullableDto : GodotObject
 {
+	// registered, so the scene frees it at its end (TestObjects)
+	public NullableDto() => TestObjects.Track(this);
+
 	[Export] public string Name { get; set; } = "";
 
 	// Not initialized: Godot 4.8 reports its declared class, so it is created from the data; with

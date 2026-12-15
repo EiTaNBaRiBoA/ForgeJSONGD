@@ -3,6 +3,9 @@ using Godot;
 [GlobalClass]
 public partial class Shapes : GodotObject
 {
+	// registered, so the scene frees it at its end (TestObjects)
+	public Shapes() => TestObjects.Track(this);
+
 	// Collections of custom classes
 	[Export] public Godot.Collections.Array<Data> TypedItems { get; set; } = new();
 	[Export] public Godot.Collections.Array UntypedItems { get; set; } = new();

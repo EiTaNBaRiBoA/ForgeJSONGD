@@ -73,6 +73,7 @@ public partial class CSharpTests
 			Check(friendNamed, "Godot 4.7: a single C# object member always stores its class name (Godot reports no declared type)");
 		var mixed = new Shapes { TypedItems = new Godot.Collections.Array<Data> { new ChildData { Name = "kid", Nickname = "K" } }, Single = new ChildData { Name = "single", Nickname = "S" } };
 		var mixedText = Forge.ClassToJsonString(mixed);
+		_testUtil.Call("expect_printed", "script 'ChildData' is not registered");
 		Forge.RegisterScript(GD.Load<Script>("res://CSharp/Shapes.cs"));
 		var restricted = Forge.JsonStringToClass<Shapes>(mixedText);
 		Forge.ClearRegisteredScripts();
@@ -85,7 +86,11 @@ public partial class CSharpTests
 		// Two classes in one file: the one named like the file works, the second is not found by name.
 		var second = new SecondInFile { Second = "changed" };
 		var json = Forge.ClassToJson(second, true);
-		Check(!(Forge.JsonToClass(json) is SecondInFile), "a second class in a file is not found by name");
+		var notFound = Forge.JsonToClass(json);
+		Check(!(notFound is SecondInFile), "a second class in a file is not found by name");
+		// it loads as a plain Object, which C# does not free
+		if (notFound != null && notFound is not RefCounted)
+			TestObjects.Track(notFound);
 		var first = Forge.JsonToClass(Forge.ClassToJson(new MultiClassFile { First = "changed" }, true));
 		Check(first is MultiClassFile { First: "changed" }, "the class named like its file is found by name");
 	}

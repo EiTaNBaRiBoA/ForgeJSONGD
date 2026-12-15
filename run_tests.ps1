@@ -139,11 +139,14 @@ foreach ($scene in $scenes) {
 	$summary = $lines | Where-Object { $_ -match "^== .* ==$" } | Select-Object -First 1
 	$expected = $expectedSummary[$scene]
 	$scriptErrors = ($lines | Where-Object { $_ -match "SCRIPT ERROR" }).Count
+	# Each scene fails itself on an error or a warning that no test expected (TestUtil.printed_problems);
+	# objects leaked at exit are reported after that, so they are counted here.
+	$leaks = ($lines | Where-Object { $_ -match "leaked at exit" }).Count
 	# The summary line must belong to the scene that was asked for (a scene that fails to load falls back to the main scene).
-	$ok = (-not $run.TimedOut) -and $fail -eq 0 -and $summary -eq "== $expected`: OK =="
+	$ok = (-not $run.TimedOut) -and $fail -eq 0 -and $leaks -eq 0 -and $summary -eq "== $expected`: OK =="
 	$results += [pscustomobject]@{ Scene = $scene; Pass = $pass; Fail = $fail; ScriptErrors = $scriptErrors; Result = $(if ($ok) { "OK" } elseif ($run.TimedOut) { "TIMEOUT" } else { "FAILED" }) }
 	if (-not $ok) {
-		$lines | Where-Object { $_ -match "^FAIL:|SCRIPT ERROR" } | ForEach-Object { Write-Host "  $_" }
+		$lines | Where-Object { $_ -match "^FAIL:|SCRIPT ERROR|leaked at exit" } | ForEach-Object { Write-Host "  $_" }
 	}
 }
 

@@ -4,6 +4,9 @@ using Godot;
 [GlobalClass]
 public partial class DtoData : GodotObject
 {
+	// registered, so the scene frees it at its end (TestObjects)
+	public DtoData() => TestObjects.Track(this);
+
 	[Export] public int Id { get; set; }
 
 	[Export] public string UserName { get; set; } = "";

@@ -229,6 +229,18 @@ static func _hook(object: Object, hook_name: String, fallback: Variant) -> Varia
 	return object.call(hook_name) if object.has_method(hook_name) else fallback
 
 
+## Like _hook, for a hook that must return the fallback's type (an Array or a Dictionary). Another type is
+## ignored with a warning, so the class is saved and loaded as if it had no such hook.
+static func _typed_hook(object: Object, hook_name: String, fallback: Variant) -> Variant:
+	if not object.has_method(hook_name):
+		return fallback
+	var result: Variant = object.call(hook_name)
+	if typeof(result) != typeof(fallback):
+		push_warning("ForgeJSONGD: %s() must return the type %s, not %s; ignoring it." % [hook_name, type_string(typeof(fallback)), type_string(typeof(result))])
+		return fallback
+	return result
+
+
 ## Checks if a property should be included during serialization or deserialization.
 static func _check_valid_property(property: Dictionary) -> bool:
 	return property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and (not only_exported_values or property.usage & PROPERTY_USAGE_STORAGE)
@@ -238,9 +250,9 @@ static func _check_valid_property(property: Dictionary) -> bool:
 ## (_forge_json_keys), in the order of the class. Leaves out excluded variables and adds the extra properties.
 ## Shared by saving, loading and class_to_json_schema, so the three always agree.
 static func _json_properties(object: Object) -> Dictionary:
-	var excluded: Array = _hook(object, "_forge_excluded_properties", [])
-	var extra: Array = _hook(object, "_forge_extra_properties", [])
-	var json_keys: Dictionary = _hook(object, "_forge_json_keys", {})
+	var excluded: Array = _typed_hook(object, "_forge_excluded_properties", [])
+	var extra: Array = _typed_hook(object, "_forge_extra_properties", [])
+	var json_keys: Dictionary = _typed_hook(object, "_forge_json_keys", {})
 	var properties: Dictionary = {}
 	for property: Dictionary in object.get_property_list():
 		var property_name: String = property.get("name")

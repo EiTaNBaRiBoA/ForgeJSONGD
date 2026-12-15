@@ -3,6 +3,9 @@ using Godot;
 [GlobalClass]
 public partial class SecretData : GodotObject
 {
+	// registered, so the scene frees it at its end (TestObjects)
+	public SecretData() => TestObjects.Track(this);
+
 	[Export]
 	public string UserName { get; set; } = "";
 

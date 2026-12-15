@@ -3,6 +3,9 @@ using Godot;
 [GlobalClass]
 public partial class CustomData : GodotObject
 {
+	// registered, so the scene frees it at its end (TestObjects)
+	public CustomData() => TestObjects.Track(this);
+
 	public string Code { get; set; } = "";
 
 	// Replaces the automatic serialization.

@@ -4,6 +4,9 @@ using Godot;
 [GlobalClass]
 public partial class SignupData : GodotObject
 {
+	// registered, so the scene frees it at its end (TestObjects)
+	public SignupData() => TestObjects.Track(this);
+
 	[Export] public string UserName { get; set; } = "";
 
 	[Export] public int Age { get; set; }

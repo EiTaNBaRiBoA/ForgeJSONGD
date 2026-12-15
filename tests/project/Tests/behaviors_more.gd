@@ -59,6 +59,7 @@ func test_resources_in_containers() -> void:
 	var scripted_text: String = ForgeJSONGD.class_to_json_string(scripted_holder)
 	var scripted_loaded: BuiltinsModel = ForgeJSONGD.json_string_to_class(BuiltinsModel, scripted_text)
 	TestUtil.check(scripted_loaded.arr[0] is NestedResource and scripted_loaded.arr[0].label == "scripted", "a scripted resource in a .res file loads from an untyped array")
+	TestUtil.expect_printed("resource 'user://behaviors_more/scripted.res' uses a script that is not registered")
 	ForgeJSONGD.register_script(MySuperClass)
 	var scripted_blocked: BuiltinsModel = ForgeJSONGD.json_string_to_class(BuiltinsModel, scripted_text)
 	ForgeJSONGD.clear_registered_scripts()
@@ -96,6 +97,7 @@ func test_unsupported_values() -> void:
 	TestUtil.check(ForgeJSONGD.class_to_json(RefCounted.new(), true).get(ForgeJSONGD.SCRIPT_INHERITANCE) == "", "class_to_json on an object without a script does not fail")
 
 	# A class whose _init needs arguments but has no _forge_constructor_args cannot be created.
+	TestUtil.expect_printed("'Weapon' needs 2 argument(s) for _init and has no _forge_constructor_args")
 	var plain_weapon: Object = ForgeJSONGD.json_to_class(Weapon, {"damage": 5})
 	TestUtil.check(TestUtil.is_plain_object(plain_weapon), "a class with required _init arguments and no hook loads as a plain Object")
 

@@ -200,6 +200,7 @@ func test_moved_scripts() -> void:
 	old_style.erase("script_uid")
 	TestUtil.check(ForgeJSONGD.json_to_class(null, old_style).get("value") == 7, "files without a uid load by path")
 	TestUtil.check(ForgeJSONGD.json_operation(json, {"script_uid": "uid://other", "value": 1}, ForgeJSONGD.Operation.Replace).get("script_uid") == json["script_uid"], "operations never change script_uid")
+	TestUtil.expect_printed("script 'res://somewhere/old/PlainScript.gd' is not registered")
 	ForgeJSONGD.register_script(MySuperClass)
 	TestUtil.check(TestUtil.is_plain_object(ForgeJSONGD.json_to_class(null, moved)), "the registry also applies to scripts found by uid")
 	ForgeJSONGD.clear_registered_scripts()

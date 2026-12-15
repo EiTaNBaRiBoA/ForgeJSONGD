@@ -215,6 +215,7 @@ func example_registry() -> void:
 	TestUtil.check(allowed.animals[0] is Dog and allowed.animals[1] is Cat, "registry: registered scripts load")
 
 	ForgeJSONGD.clear_registered_scripts()
+	TestUtil.expect_printed("script 'Cat' is not registered")
 	ForgeJSONGD.register_script(Dog)
 	var restricted: Zoo = ForgeJSONGD.json_file_to_class(Zoo, "user://zoo.json")
 	TestUtil.check(restricted.animals[0] is Dog, "registry: the registered Dog loads")

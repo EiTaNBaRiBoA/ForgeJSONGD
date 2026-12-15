@@ -4,11 +4,17 @@ using Godot;
 [GlobalClass]
 public partial class MultiClassFile : GodotObject
 {
+	// registered, so the scene frees it at its end (TestObjects)
+	public MultiClassFile() => TestObjects.Track(this);
+
 	[Export] public string First { get; set; } = "first";
 }
 
 [GlobalClass]
 public partial class SecondInFile : GodotObject
 {
+	// registered, so the scene frees it at its end (TestObjects)
+	public SecondInFile() => TestObjects.Track(this);
+
 	[Export] public string Second { get; set; } = "second";
 }

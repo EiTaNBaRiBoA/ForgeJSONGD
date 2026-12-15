@@ -12,10 +12,12 @@ public partial class ArgsData : GodotObject
 	// Godot creates C# scripts with the parameterless constructor.
 	public ArgsData()
 	{
+		TestObjects.Track(this); // freed at the scene's end (TestObjects)
 	}
 
 	public ArgsData(int count, string label)
 	{
+		TestObjects.Track(this);
 		Count = count;
 		Label = label;
 	}

@@ -640,7 +640,7 @@ This also works with `json_string_to_class(null, text)`. If the JSON names no sc
 
 ## Customizing a class
 
-A class can define any of these optional methods. They all start with `_forge_`, so they will not clash with your own methods. Classes that do not define them behave as usual.
+A class can define any of these optional methods. They all start with `_forge_`, so they will not clash with your own methods. Classes that do not define them behave as usual. `_forge_excluded_properties`, `_forge_extra_properties`, `_forge_json_keys` and `_forge_renamed_properties` are ignored, with a warning, when they return another type than the table says.
 
 | Method | What it does |
 |---|---|
@@ -1061,7 +1061,8 @@ else:
 | Saves stopped loading after I renamed a class or a variable | Register an alias for the class, or `_forge_renamed_properties` for the variable. See [Keeping saves working over time](#keeping-saves-working-over-time). |
 | `position` / `rotation` of a node are not saved | They are built-in properties: list them in `_forge_extra_properties`. |
 | `json_file_to_dict` returns `{}` | The file is missing, not valid JSON, or the key is wrong or missing for an encrypted file. |
-| Loading an object whose `_init` needs arguments gives a plain `Object` and an error | Add `_forge_constructor_args`, or give the parameters default values. |
+| Loading an object whose `_init` needs arguments gives a plain `Object` and a warning ("needs N argument(s) for _init") | Add `_forge_constructor_args`, or give the parameters default values. |
+| A warning "..._forge_json_keys() must return the type Dictionary..." | The method returns another type (for example an Array of names). ForgeJSONGD ignores it and goes on: return the type in [the table](#customizing-a-class). |
 | `check_equal_jsons` says different for data that looks the same | Array order differs, or a value differs in type (`"1"` text vs `1` number). Key order and `1` vs `1.0` never matter. |
 | `validate_json` reports `"5"` for an `int` although it loads | Validation is strict on purpose: it says what is wrong with the data. Loading reads `"5"` anyway. |
 | `validate_json` says a lone string is neither JSON nor a file | Pass it as JSON text: `'"hello"'`. |

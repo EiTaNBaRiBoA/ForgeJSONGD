@@ -28,7 +28,8 @@ git clone --depth 1 https://github.com/json-schema-org/JSON-Schema-Test-Suite.gi
 
 Each scene runs its assertions on `_ready` and prints `PASS` / `FAIL` lines plus a summary (helper:
 `tests/project/Tests/TestUtil.gd`). A scene runs the `test_` functions its `_ready` lists: the script
-fails on one that nothing calls, which would otherwise never run and never fail. A line Godot prints
+fails on one that nothing calls, which would otherwise never run and never fail (its name in a
+comment or a string does not count as a call). A line Godot prints
 (an error or a warning) fails its scene unless the test names it first (`TestUtil.expect_printed`),
 and so does an object left at exit. To run one scene by hand, open the working copy the script made,
 build and import it (see [Building and running](../docs/CSharp-Tutorial.md#building-and-running)), then:

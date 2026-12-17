@@ -134,9 +134,12 @@ $results = @()
 $uncalled = @()
 foreach ($file in Get-ChildItem (Join-Path $Repo "tests/project") -Recurse -Filter *.gd) {
 	$text = Get-Content -Raw $file.FullName
+	# its name must be used outside comments and strings, not only in its definition: a name in a comment or a
+	# string counted as a call before, so a test mentioned there and never run passed
+	$code = [regex]::Replace($text, '"""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*"|''(?:[^''\\\n]|\\.)*''|#[^\n]*', '')
 	foreach ($m in [regex]::Matches($text, '(?m)^\s*(?:static\s+)?func\s+(test_\w+)\s*\(')) {
 		$name = $m.Groups[1].Value
-		if ([regex]::Matches($text, "\b$name\b").Count -lt 2) { $uncalled += "$($file.Name): $name" }
+		if ([regex]::Matches($code, "(?<!func\s+)\b$name\b").Count -lt 1) { $uncalled += "$($file.Name): $name" }
 	}
 }
 $results += [pscustomobject]@{ Scene = "(every test is called)"; Pass = $(if ($uncalled.Count -eq 0) { 1 } else { 0 }); Fail = $uncalled.Count; ScriptErrors = 0; Result = $(if ($uncalled.Count -eq 0) { "OK" } else { "FAILED" }) }

@@ -191,12 +191,24 @@ class PackedHooks extends RefCounted:
 		return PackedStringArray(["password"])
 
 
+## A list of names can only be text: another packed array (numbers, colours) is a wrong type, warned
+## about and ignored like any other, not taken as names.
+class NumberHooks extends RefCounted:
+	var user_name: String = "an"
+
+	func _forge_excluded_properties() -> PackedInt32Array:
+		return PackedInt32Array([1, 2])
+
+
 func test_hooks_may_return_packed_arrays() -> void:
 	var packed: PackedHooks = PackedHooks.new()
 	var saved: Dictionary = ForgeJSONGD.class_to_json(packed)
 	TestUtil.check(not saved.has("password") and saved.has("user_name"), "a PackedStringArray of excluded names is used, without a warning (%s)" % [saved.keys()])
 	var loaded: PackedHooks = ForgeJSONGD.json_to_class(PackedHooks, {"user_name": "bo", "password": "other"})
 	TestUtil.check(loaded.user_name == "bo" and loaded.password == "secret", "and loading skips them too")
+	TestUtil.expect_printed("_forge_excluded_properties() must return the type Array, not PackedInt32Array; ignoring it.")
+	var numbers: Dictionary = ForgeJSONGD.class_to_json(NumberHooks.new())
+	TestUtil.check(numbers.has("user_name"), "a PackedInt32Array is not a list of names: warned about and ignored (%s)" % [numbers.keys()])
 
 #endregion
 

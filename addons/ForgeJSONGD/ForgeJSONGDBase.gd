@@ -235,8 +235,9 @@ static func _typed_hook(object: Object, hook_name: String, fallback: Variant) ->
 	if not object.has_method(hook_name):
 		return fallback
 	var result: Variant = object.call(hook_name)
-	# A packed array (PackedStringArray, also what a C# string[] arrives as) is a list of names too, as Godot converts it.
-	if fallback is Array and typeof(result) >= TYPE_PACKED_BYTE_ARRAY and typeof(result) <= TYPE_PACKED_VECTOR4_ARRAY:
+	# A PackedStringArray (also what a C# string[] arrives as) is a list of names too, as Godot converts it. Only that
+	# one: the list hooks hold property names, so another packed array (numbers, colours) is a wrong type like any other.
+	if fallback is Array and result is PackedStringArray:
 		return Array(result)
 	if typeof(result) != typeof(fallback):
 		push_warning("ForgeJSONGD: %s() must return the type %s, not %s; ignoring it." % [hook_name, type_string(typeof(fallback)), type_string(typeof(result))])

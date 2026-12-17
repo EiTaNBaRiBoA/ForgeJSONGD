@@ -644,8 +644,8 @@ A class can define any of these optional methods. They all start with `_forge_`,
 
 | Method | What it does |
 |---|---|
-| `func _forge_excluded_properties() -> Array` | Names of variables to skip when saving **and** loading. |
-| `func _forge_extra_properties() -> Array` | Names of built-in properties (`position`, `rotation`...) to save and load too, besides the script variables. |
+| `func _forge_excluded_properties() -> Array` | Names of variables to skip when saving **and** loading. A `PackedStringArray` works too; another packed array (numbers, colours) is a wrong type: a warning, and the method is ignored. |
+| `func _forge_extra_properties() -> Array` | Names of built-in properties (`position`, `rotation`...) to save and load too, besides the script variables. An `Array` or a `PackedStringArray`, as above. |
 | `func _forge_json_keys() -> Dictionary` | `{"variable_name": "jsonKey"}`: the key a variable uses in the JSON. For API field names. |
 | `func _forge_renamed_properties() -> Dictionary` | `{"old_name": "new_name"}`: old saves still load into a renamed variable. |
 | `func _forge_plain_json() -> bool` | Return `true` for a class that talks to a web API: it is written and read as [standard JSON](#json-for-http-apis). |
